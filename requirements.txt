@@ -1,0 +1,2 @@
+# Python 3.12, real SO-101 control and data recording
+lerobot[core_scripts,feetech]==0.7.1
