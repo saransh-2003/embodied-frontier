@@ -2,7 +2,7 @@
 
 **Active — [001, step A](tasks/001-teleoperation/README.md).** The Mac is ready for offline work. Teleoperation, camera capture and physical motion are unverified. No serial port was opened and no calibration was written in setup.
 
-**Next 10 minutes.** With motor power off, write the predictions in [the log](tasks/001-teleoperation/experiment.md), rehearse the power cutoff, identify both USB paths by one-cable removal and record the mapping privately. Then check the original laptop for the two matching profiles. If unavailable, follow [readback and recovery](tasks/001-teleoperation/recovery.md) before choosing whether to recalibrate.
+**Next 10 minutes.** Rehearse the cutoff with motor supplies off. Name the two USB entries A and B privately. Ask for a prediction about the leader-only USB removal before the operator unplugs anything. Record the first observation in [the log](tasks/001-teleoperation/experiment.md). Get a new prediction before testing the follower. Later, check the original laptop for the two matching profiles. If unavailable, follow [readback and recovery](tasks/001-teleoperation/recovery.md) before choosing whether to recalibrate.
 
 | Evidence | Status |
 |---|---|
@@ -16,4 +16,4 @@
 
 ## Resume prompt
 
-> Continue task 001 in Embodied Frontier. Read PROGRESS.md, tasks/README.md and the selected task's notes before acting. Start at the first unverified check. Ask for my prediction, teach the mechanism and derive the math from what we can observe. Never assume the workspace is clear. Preserve calibration and require an operator at the stop before hardware access. Update the log, index and progress at the next checkpoint. Keep applications on hold.
+> Continue task 001 in Embodied Frontier. Read AGENTS.md, PROGRESS.md, tasks/README.md and the selected task's notes. Start at the first unverified check. Ask for my prediction and let me try the derivation and code first. Give one hint at a time. Save full solutions for when I ask. Preserve calibration and check safety before hardware access. Keep applications on hold.

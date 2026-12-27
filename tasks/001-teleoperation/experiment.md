@@ -1,10 +1,25 @@
 # 001 · Bench log
 
-**Unrun.** Copy this block for each new session. Keep serial numbers, photos and raw logs in a private folder.
+**Unrun.** Keep serial numbers, photos and raw logs in a private folder.
+
+## A · Identify the boards
+
+Keep motor supplies off. Use A and B as aliases for the original device names throughout. Record which names are present, even if their order changes. Fill each prediction before the corresponding action.
+
+| USB connections | Prediction and reason | Observed aliases |
+|---|---|---|
+| Both attached | Initial observation | |
+| Only leader USB removed | | |
+| Both restored | | |
+| Only follower USB removed | | |
+| Both restored again | | |
+
+- What assignment fits the evidence? What would make it ambiguous?
+- What does this test leave unverified about the motors?
+
+## B–C · Calibration and motion
 
 - Date, code revision, LeRobot version, profile source, units —
-- Before unplugging, I predict… because…
-- Observed change with only leader USB removed, then follower — use aliases only.
 - Before motion, I expect three returns to… A repeatable but inaccurate result would look like…
 - Clamps, supply match, cutoff location and rehearsal, sweep, resting poses, profile checks —
 - Changed variable, fixed conditions, mark A, mark B, band width, viewing position —

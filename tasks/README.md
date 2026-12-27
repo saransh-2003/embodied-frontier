@@ -2,7 +2,7 @@
 
 | ID | Status | Milestone | Resume at |
 |---|---|---|---|
-| [001](001-teleoperation/README.md) | Active | M1 | Predict, rehearse the power stop and identify USB roles with motor supplies off |
+| [001](001-teleoperation/README.md) | Active | M1 | Rehearse the cutoff, then [record the baseline and first USB prediction](001-teleoperation/experiment.md) with motor supplies off |
 | [002](002-manual-pick/README.md) | Queued | M1 | After 001, mark the scene and rehearse the empty path |
 | [003](003-trial-audit/README.md) | Queued | M2 | After 002, predict the result of ten fixed starts |
 
