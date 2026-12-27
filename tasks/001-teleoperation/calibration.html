@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Two rulers, one command · Embodied Frontier</title>
+<style>
+*{box-sizing:border-box}
+:root{--paper:#f6f6ef;--panel:#fffffc;--ink:#182f30;--soft:#49605e;--line:#d4dcd6;--a:#007363;--b:#aa4616;--tint:#e3efe7}
+@media(prefers-color-scheme:dark){:root{--paper:#101a1a;--panel:#172524;--ink:#eff5ed;--soft:#b1c1bd;--line:#39504d;--a:#6ed6be;--b:#ffac7e;--tint:#223b37}}
+body{margin:0;background:var(--paper);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:890px;margin:auto;padding:32px clamp(14px,4vw,40px) 64px}
+header,.row,.ends{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px 14px}
+header,.tag{font: bold 12px/1.6 ui-monospace,monospace;letter-spacing:.1em;text-transform:uppercase;color:var(--a)}
+h1{font: 500 clamp(34px,6vw,59px)/1.06 Georgia,serif;letter-spacing:-.035em;margin:32px 0 12px}
+p{margin:8px 0 18px;max-width:66ch}
+section,details{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:clamp(14px,3.2vw,26px);margin:18px 0}
+strong{font-weight:650} output,code,.ends{font:500 15px/1.5 ui-monospace,monospace}
+output{font-size:18px;color:var(--a)}.target output{color:var(--b)}
+.ends,small{font-size:13px;color:var(--soft)}
+input[type=range]{display:block;width:100%;height:40px;accent-color:var(--a);margin:4px 0 0;cursor:pointer}
+.bridge{background:var(--tint);text-align:center;padding:11px 6px;border-radius:8px;margin:20px 0;font-size:15px}
+fieldset{border:0;padding:0;margin:0 0 18px}legend{padding:0;margin-bottom:9px;font-weight:650}
+.choices{display:flex;gap:6px;flex-wrap:wrap}.choices label{flex:1 1 143px;display:flex;align-items:center;gap:7px;padding:11px 9px;cursor:pointer;border-radius:8px;border:1px solid var(--line);font-size:15px}
+.choices label:has(:checked){background:var(--tint);border-color:var(--a)}input[type=radio]{accent-color:var(--a);margin:0}
+.track{position:relative;height:8px;margin:22px 9px 18px;background:var(--line);border-radius:8px}
+#actual,#reference{position:absolute;transform:translateX(-50%);top:-6px;height:20px;width:20px;background:var(--b);border-radius:50%}
+#reference{top:-12px;height:32px;border-radius:0;width:0;border-left:3px dashed var(--ink);background:transparent}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;margin:10px 0 16px}.legend b{color:var(--b)}
+#result{border-top:1px solid var(--line);padding-top:16px;margin:0}
+summary{cursor:pointer;font-weight:650}a{color:var(--a)}code{overflow-wrap:anywhere}
+</style>
+<main>
+<header><span>Embodied Frontier / 001</span><span>Offline model · example ticks</span></header>
+<h1>Two rulers, one command</h1>
+<p>At the halfway mark on the leader, will the follower aim for the same number of ticks? Predict the target first. Then change the saved range and try again.</p>
+<section aria-label="Gripper calibration model">
+<div class="row"><label for="tick"><strong>Leader reading</strong></label><output for="tick" id="read">1,500 ticks</output></div>
+<input id="tick" type="range" min="1000" max="2000" step="10" value="1500">
+<div class="ends"><span>1,000</span><span>2,000</span></div>
+<div class="bridge">↓ &nbsp; Gripper command &nbsp; <output id="pct">50%</output> &nbsp; ↓</div>
+<fieldset><legend>Follower range saved in the file</legend>
+<div class="choices">
+<label><input type="radio" name="mode" value="0" checked>Correct range</label>
+<label><input type="radio" name="mode" value="1">Shift both ends</label>
+<label><input type="radio" name="mode" value="2">Shorten range</label>
+</div></fieldset>
+<div class="target row"><strong>Follower target</strong><output aria-live="polite" id="goal">2,000 ticks</output></div>
+<div class="track" aria-hidden="true"><span id="reference"></span><span id="actual"></span></div>
+<div class="ends"><span>1,200</span><span>Fixed scale</span><span>3,000</span></div>
+<div class="legend"><span>┊ Reference <span id="ideal"></span></span><b>● Commanded target</b></div>
+<p id="result" aria-live="polite"></p>
+</section>
+<details open><summary>Calculate it by hand</summary>
+<p id="calculation"></p>
+<small>A tick is one count from the motor's position sensor. Assume increasing direction, a reading inside the range, no rounding error and unchanged hardware. The dashed mark uses the reference range 1,200–2,800. The dot is a target, never a measured position. This model has no connection to your arm.</small>
+</details>
+<details><summary>Can a wrong setting be repeatable?</summary>
+<p>Try 25%, 50% and 75% twice. Shifting both ends adds 100 ticks each time. Shortening only the top end makes the error grow with the command. Both wrong settings repeat perfectly here. On the bench, check whether a fixed bias or changing error also survives a new approach direction.</p>
+<p>Gripper percentage describes motor travel. Jaw width in millimetres needs a separate measurement. The other joints can use degrees. See the <a href="https://github.com/huggingface/lerobot/blob/v0.7.1/src/lerobot/motors/motors_bus.py#L904-L953">LeRobot conversion code</a>.</p>
+</details>
+</main>
+<script>
+const byId = id => document.getElementById(id);
+const fmt = n => n.toLocaleString('en-US');
+function draw(){
+  const x=byId('tick').valueAsNumber;
+  const mode=Number(document.querySelector('input[name=mode]:checked').value);
+  const [lo,hi]=[[1200,2800],[1300,2900],[1200,2400]][mode];
+  const percent=(x-1000)/10;
+  const ideal=1200+16*percent;
+  const goal=lo+(hi-lo)*percent/100;
+  const error=goal-ideal;
+  byId('read').textContent=fmt(x)+' ticks';
+  byId('pct').textContent=percent+'%';
+  byId('goal').textContent=fmt(goal)+' ticks';
+  byId('ideal').textContent=fmt(ideal);
+  byId('actual').style.left=(goal-1200)/18+'%';
+  byId('reference').style.left=(ideal-1200)/18+'%';
+  byId('result').textContent='Saved range '+fmt(lo)+'–'+fmt(hi)+'. '+(error===0?'The targets agree here.': 'The target is '+Math.abs(error)+' ticks '+(error>0?'above':'below')+' the reference.');
+  byId('calculation').textContent='('+fmt(x)+' − 1,000) ÷ (2,000 − 1,000) = '+percent+'% of leader travel. Apply that fraction to the follower. '+fmt(lo)+' + '+percent/100+' × ('+fmt(hi)+' − '+fmt(lo)+') = '+fmt(goal)+' ticks.';
+}
+document.querySelectorAll('input').forEach(input=>input.addEventListener('input',draw));
+draw();
+</script>
+</html>
